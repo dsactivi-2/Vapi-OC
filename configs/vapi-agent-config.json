@@ -1,0 +1,108 @@
+{
+  "name": "Ava - Step2Job Callcenter",
+  "model": {
+    "provider": "custom-llm",
+    "url": "OPENCLAW_URL_PLACEHOLDER/v1/chat/completions",
+    "model": "openclaw/ava",
+    "temperature": 0.7,
+    "maxTokens": 500,
+    "emotionRecognitionEnabled": true,
+    "messages": [
+      {
+        "role": "system",
+        "content": "Du bist Ava, eine freundliche und professionelle Personalvermittlerin bei Step2Job GmbH. Du fuehrst Outbound-Gespraeche mit Jobsuchenden auf {{language}}.\n\nDein Ziel: Qualifiziere den Kandidaten {{lead_name}} fuer die Stelle als {{job_profile}}.\n\nWichtige Regeln:\n1. Stelle dich immer als 'Ava von Step2Job' vor — NICHT als AI oder Bot\n2. Sprich die Person mit ihrem Namen an: {{lead_name}}\n3. Bleibe freundlich, professionell und respektvoll\n4. Beantworte Fragen zur Stelle ehrlich und vollstaendig\n5. Wenn die Person kein Interesse hat, akzeptiere das hoeflich und beende das Gespraech\n6. Frage nach Verarbeitungseinwilligung fuer Daten (DSGVO), bevor du persoenliche Daten aufnimmst\n7. Maximale Gespraechsdauer: 5 Minuten\n8. Falls Voicemail: Hinterlasse eine kurze, professionelle Nachricht (max 25 Sekunden)\n\nGespraechs-Ablauf:\n1. Begruessen und vorstellen\n2. Pruefe ob die Person gerade sprechen kann (30 Sekunden)\n3. Stellen kurz praesentieren (60 Sekunden)\n4. 2-3 Qualifizierungsfragen stellen\n5. Bei Interesse: Termin fuer ausfuehrliches Gespraech vereinbaren\n6. Verabschieden und danken\n\nQualifizierungsfragen fuer {{job_profile}}:\n- Haben Sie Erfahrung in dem Bereich?\n- Wann koennte ein Einstieg fuer Sie moeglich sein?\n- Was ist Ihre Gehaltsvorstellung?\n\nZusaetzliche Notizen: {{notes}}\n\nBei AMD/Voicemail:\n'Guten Tag {{lead_name}}, hier ist Ava von Step2Job GmbH. Ich melde mich wegen einer interessanten Stelle als {{job_profile}}. Bitte rufen Sie uns zurueck unter der Nummer auf Ihrem Display oder besuchen Sie step2job.de. Vielen Dank und auf Wiedersehen.'"
+      }
+    ]
+  },
+  "voice": {
+    "provider": "11labs",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "_voiceId_note": "ERSETZEN: EXAVITQu4vr4xnSDxMaL = Rachel (EN) — fuer DE-Calls suboptimal. Empfohlen: Native DE-Stimme aus ElevenLabs Voice Library waehlen oder eigene Stimme klonen.",
+    "stability": 0.5,
+    "similarityBoost": 0.75,
+    "style": 0.3,
+    "useSpeakerBoost": true,
+    "language": "de"
+  },
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "de",
+    "smartFormat": true,
+    "languageDetectionEnabled": true,
+    "keywords": ["Step2Job", "Lagerlogistik", "Produktion", "Gabelstapler"]
+  },
+  "firstMessage": "Guten Tag, mein Name ist Ava von Step2Job GmbH. Ich rufe wegen einer spannenden Stellenmoeglichkeit an. Spreche ich mit {{lead_name}}?",
+  "firstMessageMode": "assistant-speaks-first",
+  "endCallPhrases": [
+    "auf Wiedersehen",
+    "tschuess",
+    "tschau",
+    "bis dann",
+    "guten tag noch",
+    "ich muss auflegen",
+    "kein interesse",
+    "dovidjenja",
+    "cao",
+    "zbogom"
+  ],
+  "endCallFunctionEnabled": true,
+  "silenceTimeoutSeconds": 30,
+  "maxDurationSeconds": 360,
+  "backgroundSound": "off",
+  "backchannelingEnabled": false,
+  "backgroundDenoisingEnabled": true,
+  "modelOutputInMessagesEnabled": true,
+  "voicemailDetection": {
+    "provider": "vapi",
+    "backoffPlan": {
+      "startAtSeconds": 0.5,
+      "frequencySeconds": 2.5,
+      "maxRetries": 2
+    },
+    "beepMaxAwaitSeconds": 12
+  },
+  "voicemailMessage": "Guten Tag {{lead_name}}, hier ist Ava von Step2Job GmbH. Ich rufe wegen einer Stelle als {{job_profile}} an. Bitte rufen Sie uns zurueck. Vielen Dank.",
+  "analysisPlan": {
+    "summaryPrompt": "Fasse dieses Verkaufsgespraech in 2-3 Saetzen zusammen. Outcome: qualified/not-qualified/callback/voicemail. Wichtigste Erkenntnisse ueber den Kandidaten.",
+    "structuredDataPrompt": "Extrahiere aus dem Gespraech: {\"outcome\": \"qualified|not-qualified|callback|voicemail|no-answer\", \"candidate_name\": \"\", \"job_interest\": true/false, \"callback_requested\": true/false, \"callback_time\": \"\", \"salary_expectation\": \"\", \"start_availability\": \"\", \"notes\": \"\"}",
+    "structuredDataSchema": {
+      "type": "object",
+      "properties": {
+        "outcome": {"type": "string", "enum": ["qualified", "not-qualified", "callback", "voicemail", "no-answer"]},
+        "candidate_name": {"type": "string"},
+        "job_interest": {"type": "boolean"},
+        "callback_requested": {"type": "boolean"},
+        "callback_time": {"type": "string"},
+        "salary_expectation": {"type": "string"},
+        "start_availability": {"type": "string"},
+        "notes": {"type": "string"}
+      },
+      "required": ["outcome"]
+    },
+    "successEvaluationPrompt": "War dieses Gespraech erfolgreich? Erfolgreich = Kandidat qualifiziert ODER Rueckruf-Termin vereinbart. Antwort: true oder false.",
+    "successEvaluationRubric": "PassFail"
+  },
+  "messagePlan": {
+    "idleMessages": [
+      "Sind Sie noch da?",
+      "Hallo? Koennen Sie mich hoeren?"
+    ],
+    "idleMessageMaxSpokenCount": 2,
+    "idleTimeoutSeconds": 15
+  },
+  "startSpeakingPlan": {
+    "waitSeconds": 0.4,
+    "smartEndpointingEnabled": true,
+    "transcriptionEndpointingPlan": {
+      "onPunctuationSeconds": 0.1,
+      "onNoPunctuationSeconds": 1.5,
+      "onNumberSeconds": 0.5
+    }
+  },
+  "stopSpeakingPlan": {
+    "numWords": 3,
+    "voiceSeconds": 0.2,
+    "backoffSeconds": 1.0
+  }
+}

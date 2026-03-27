@@ -1,0 +1,127 @@
+{
+  "_comment": "OpenClaw Provider-Konfiguration fuer Vapi Custom LLM Integration",
+  "_description": "Diese Datei dokumentiert die Vapi-seitige Konfiguration fuer OpenClaw als Custom LLM Provider. Die eigentliche OpenClaw-Konfiguration erfolgt im OpenClaw-Dashboard (localhost:18789).",
+
+  "vapi_custom_llm_config": {
+    "provider": "custom-llm",
+    "url": "${OPENCLAW_PUBLIC_URL}/v1/chat/completions",
+    "model": "openclaw/ava",
+    "temperature": 0.7,
+    "maxTokens": 500
+  },
+
+  "openclaw_agent_settings": {
+    "_note": "Diese Einstellungen muessen im OpenClaw Dashboard unter Agents -> Ava konfiguriert werden",
+    "agent_name": "Ava",
+    "model_id": "claude-sonnet-4-6",
+    "openai_compatible_endpoint": true,
+    "endpoint_path": "/v1/chat/completions",
+    "port": 18789,
+    "stream_support": true,
+    "system_prompt_injection": "before_user_messages",
+    "workspace": "clawdboss-enterprise-local/local-mac/agents/supervisor"
+  },
+
+  "vapi_headers": {
+    "_note": "Falls OpenClaw API-Key-Authentifizierung aktiviert ist, hier konfigurieren",
+    "Authorization": "Bearer ${OPENCLAW_API_KEY}",
+    "Content-Type": "application/json"
+  },
+
+  "request_format": {
+    "_note": "Vapi sendet Anfragen in diesem Format an OpenClaw",
+    "model": "openclaw/ava",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[System-Prompt aus vapi-agent-config.json mit aufgeloesten Variablen]"
+      },
+      {
+        "role": "user",
+        "content": "[Transkribierter Sprachtext des Anrufers]"
+      }
+    ],
+    "stream": true,
+    "max_tokens": 500,
+    "temperature": 0.7,
+    "call": {
+      "id": "[vapi-call-id]",
+      "metadata": {
+        "lead_name": "[Lead Name aus Campaign]",
+        "job_profile": "[Stellenprofil]",
+        "language": "de"
+      }
+    }
+  },
+
+  "response_format": {
+    "_note": "OpenClaw muss OpenAI-kompatible Antworten zurueckgeben (Streaming oder Non-Streaming)",
+    "id": "chatcmpl-xxxxxxxx",
+    "object": "chat.completion",
+    "model": "openclaw/ava",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Antworttext von Ava]"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    }
+  },
+
+  "function_calling": {
+    "_note": "Vapi kann Tool-Calls an OpenClaw delegieren. Format ist OpenAI-kompatibel.",
+    "supported": true,
+    "example_tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "book_appointment",
+          "description": "Termin fuer ausfuehrliches Gespraech buchen",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "lead_name": {"type": "string"},
+              "preferred_time": {"type": "string"},
+              "phone": {"type": "string"}
+            },
+            "required": ["lead_name", "phone"]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "end_call",
+          "description": "Gespraech beenden mit spezifischem Outcome",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": ["qualified", "not-qualified", "callback", "voicemail"]
+              },
+              "reason": {"type": "string"}
+            },
+            "required": ["outcome"]
+          }
+        }
+      }
+    ]
+  },
+
+  "troubleshooting": {
+    "connection_refused": "OpenClaw auf Port 18789 pruefen: curl http://localhost:18789/v1/models",
+    "401_unauthorized": "API-Key in OpenClaw-Konfiguration und in OPENCLAW_API_KEY pruefen",
+    "model_not_found": "Agent-Name in OpenClaw pruefen: muss 'ava' heissen oder model-Wert anpassen",
+    "timeout": "OPENCLAW_PUBLIC_URL extern erreichbar? ngrok-URL abgelaufen? VPS-Firewall pruefen",
+    "stream_error": "stream: true in vapi-agent-config.json setzen; OpenClaw SSE-Support pruefen"
+  }
+}
